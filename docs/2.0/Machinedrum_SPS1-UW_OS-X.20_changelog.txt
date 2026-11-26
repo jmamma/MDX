@@ -1,3 +1,233 @@
+* Machinedrum OS X.20 D changelog *
+-----------------------------------
+
+This list covers the changes and bug fixes made after X.20 C
+(2026-11-05). For the full list of X.20 features, see
+Machinedrum_SPS1-UW_OS-X.20_readme.txt.
+
+New
+---
+
+** Sequencer and MIDI sync **
+
+- LOCK RECORD in Global SYNC > SEQUENCER controls parameter lock
+  recording behaviour when the sequencer is in live record mode.
+
+  TRIG (the default) records locks only on steps with a trig on the
+  selected track.
+  ALL records locks on any step, as in X.20 C.
+
+- SCALE menu: with the scale mode set to ALL,
+  [FUNCTION] + [LEFT]/[RIGHT] now opens the MASTER page, where the
+  pattern's tempo can be set. Previously this worked only in TRACK.
+  [FUNCTION] + [CLEAR] clears the pattern tempo there. [FUNCTION] +
+  [TEMPO] also clears it, or sets it to the current tempo when it has
+  none.
+
+- Trig conditions are now listed in this order:
+  - "-"
+  - FIL, !FL
+  - PRE, !PR
+  - NEI, !NE
+  - 1ST, !1S
+  - 1SH
+  - 10% to 90%
+  - 1:2 to 8:8
+  [UP] and turning LEV to the right step forward; in X.20 C, [UP]
+  stepped the other way. The list stops at either end instead of
+  wrapping round.
+
+- [FUNCTION] + [UP]/[DOWN] or [FUNCTION] + LEV jumps between groups of
+  conditions ("-", FIL, 10%, 1:2) instead of moving eight places.
+
+- Swing is now twice as strong as in X.20 C, matching X.14 and OS 1.63.
+
+- Pressing [DOWN] + [SCALE] again cancels a queued or playing fill
+  cycle.
+
+- The MUTE menu now always opens in the MUTE view. In X.20 C and
+  earlier it reopened in the FILL view if it was left there.
+
+- In the MUTE menu's FILL view, holding [UP] plays a fill until it is
+  released.
+
+** Kits, banks and +Drive **
+
+- SAMPLE MGR: [FUNCTION] + [YES] auditions the selected INTERNAL
+  sample, as it does in the USERWAVE view.
+
+- SAMPLE MGR, INTERNAL view: RECV takes several samples in one
+  send, as the USERWAVE view does. After each sample it moves to the
+  next empty slot and shows MORE?.
+
+- With +Drive, ORG in the INTERNAL view places each sample in the slot
+  it was sent from.
+
+** Panel and display **
+
+- On the LFO menu, PARAM now lists the LFO-B destinations before the
+  ENV ones, in the order of the tabs. Only the display changes; saved
+  Kits are not affected.
+
+** USR Machines **
+
+- Without +Drive, MACHINE MGR > INTERNAL can now free the TRX, EFM or
+  P-I machine categories. On MKI, USR Machines are then placed in the
+  faster memory that P-I frees, so a Kit can run more demanding
+  machines. The onboard storage still limits how many USR Machines can
+  be installed.
+  LOAD takes effect after a restart: MACHINE MGR shows RESTART, and the
+  category stays silent until the MD is switched off and on.
+
+- SYN-VP: VOIC has a new setting, STR8, which plays the strings an
+  octave lower.
+
+- SYN-VP adds less to the Kit's DSP load.
+
+Stability
+---------
+
+- If the DSP stops responding, the MD still halts, but it now shows
+  "DSP FAULT", with the track and machine involved and diagnostic
+  information.
+
+- An E12 track retriggering with START above 0 could freeze the MD.
+
+- Very dense incoming MIDI could lose bytes when a note triggered a
+  track.
+
+MIDI Additions
+--------------
+
+- New SYSEX command $70/$44 (reply $72/$44) returns the installed USR
+  Machines' names, parameter labels, pitch controls and tonal support.
+  MDX sends a notice on $72/$44 when the Machine Bank changes. See
+  MDX_Sysex_2_0.txt.
+
+- $70/$45 enables an extended form of the track/machine message ($63),
+  which tells an attached MIDI device a track's machine and settings.
+  The extended form adds the envelope and retrig parameters, LFO-B and
+  the track's output routing. See MDX_Sysex_2_0.txt.
+
+Fixes
+-----
+
+** Sequencer and MIDI sync **
+
+- Extended mode: after a change to a pattern with a different Kit, the
+  first trig of a track could play with the previous Kit's value for a
+  parameter that is locked on another step of that track. The wrong
+  value stayed until the track's next trig.
+
+- Extended mode: on the same kind of pattern change, a MIDI machine's
+  first note was not sent when the previous Kit had a different machine
+  on that track.
+
+- Two microtimed trigs did not play while the pattern repeated: a trig
+  on step 1 moved 1/384 early, and a trig on the last step moved fully
+  late.
+
+- A trig on step 1 with early microtiming played once more, with its
+  parameter locks, just before a change to a different pattern.
+
+- TRACK mode: on a track that the MASTER length cuts short, microtimed
+  trigs around the restart could be lost or play when they should not.
+
+- Extended mode: a trig key or MIDI note played the track with the last
+  step's parameter locks, even after STOP. It now plays the Kit sound,
+  as in X.14. Tracks linked by a trig group also play from the Kit.
+
+- A muted track still took its steps' parameter locks and slides, so a
+  sound that was still ringing kept changing while muted. A muted track
+  now keeps its last values until it is unmuted.
+
+- A muted MID track still sent the CCs of steps with locks but no trig,
+  and still started slides. It now sends neither; a slide already
+  running finishes.
+
+- During live recording, pressing a parameter encoder did nothing. It now
+  locks the Kit's value on each step that plays while it is held.
+
+- With the MUTE, ACCENT, SWING, SLIDE or SCALE page open, tapping a
+  bank key and then a trig did not select a pattern; the trig edited
+  the page instead.
+
+- With external MIDI clock, a pattern selected while playing stayed
+  queued after the clock master's Stop and Start. It now starts with
+  the Start.
+
+- The MD's MIDI clock was sent slightly late at the start of each
+  step, so a device reading its tempo, such as MCL, could show it
+  wavering.
+
+- After a tempo change during playback, the MD's MIDI clock could
+  drift out of step with the sequencer until Stop.
+
+- With CTRL OUT on, turning LEV sent its CC only while LOCAL CTRL was
+  off.
+
+- With CTRL OUT on and the EXPANDED channel mode, controls turned on the
+  LFO menu's ENV page sent no CC.
+
+- Holding a trig and pressing [CLEAR] also removed the trig and the
+  step's accent, slide and swing. It now clears only the step's locks,
+  condition and microtiming, the same parts that copy and paste carry.
+  The trig, accent, slide and swing stay, as in OS 1.63.
+
+** Sound and machines **
+
+- Tonal machines played sharp of the A=440 Hz shown by TUNING in Global
+  CONTROL > ENGINE. At +0 they now play at A=440 Hz, and TUNING shows the
+  right frequency at every setting.
+
+- TUNING's MDX setting, shown as A=433HZ, also played at A=440 Hz. It is
+  removed, and a TUNING saved as MDX loads as +0.
+
+- NFX-UC played out of tune with TONAL, TONAL-1 and TONAL+1 tuning, most on
+  high notes. It now plays at A=440 Hz and follows TUNING.
+
+- An LFO aimed at RTRG did nothing while the track's own RTRG was OFF,
+  and trig keys and MIDI notes ignored it.
+
+- Pasting, clearing or undoing an LFO on the LFO menu changed the
+  screen, but the LFO kept its old settings.
+
+- An LFO aimed at a muted CTR-8P track did nothing. It now moves the
+  parameters that track controls, muted or not, as in X.14.
+
+- An LFO aimed at a CTR-RE, CTR-GB, CTR-EQ or CTR-DX track now moves the
+  effect only while that track's own LFO DEP is above 0, muted or not,
+  as in X.14. In X.20 C it always moved the effect, except while the
+  track was muted.
+
+** Kits, banks and +Drive **
+
+- "LOAD FAIL" could appear for a snapshot that had loaded correctly.
+
+- With +Drive, a sample send that stopped partway could leave the
+  Sample Bank refusing later receives and pastes with "FLASH
+  CONGESTION". The slot is now left empty.
+
+- SAMPLE MGR: a SEND made after a receive had ended on its own, for
+  example on a full bank, could receive or show an error instead of
+  sending.
+
+** USR Machines **
+
+- Switching between two Kits with USR Machines could show "DSP LIMIT"
+  and silence the first hits of some tracks, even when both Kits were
+  within the DSP limit.
+
+- With +Drive, sending USR Machines to a locked Machine Bank showed
+  "FLASH CONGESTION". It now shows "BANK LOCKED".
+
+- Pressing STOP twice did not silence a USR Machine that was still
+  sounding after a Kit change.
+
+- MKI: USR Machines that read the audio inputs or the main output did
+  not work correctly.
+
+
 * Machinedrum OS X.20 C changelog *
 -----------------------------------
 

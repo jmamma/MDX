@@ -135,11 +135,8 @@ Model/tuning flags:
 Both octave bits set select ordinary TONAL. If t=0, the octave bits
 are ignored. Existing model-high-bit values $00/$01 retain their meaning.
 
-Extended immediate/cached assignment ($70/$5B), machine-update replies
-($63), and realtime track-state replies use the same tuning flag bits.
-Extended assignment retains bit 2 ($04) for its optional output-routing
-byte. Message lengths are unchanged. MIDI controllers must preserve the
-new octave bits to retain the selection when reloading a machine.
+A controller that reloads a machine must send the octave bits back, or
+the track loses its octave selection.
 
 Additional or updated machine entries for Appendix C:
 Use the machine number below for b. All numbers are decimal.
@@ -181,6 +178,88 @@ User machine slots (c=1):
 
 All other Appendix C machine numbers are unchanged.
 
+With +Drive, USR slots 17-48 continue from machine number 82 to 113
+(model high bit c=1). Their full model IDs are 210-241.
+
+** Public USR metadata query ($70/$44) **
+
+Any MIDI Sysex client can query the installed user machines. The query
+needs no MCL connection and changes nothing on the MD. Without +Drive,
+"Machine Bank" below means the onboard user machines.
+
+All bytes in these messages are hexadecimal:
+
+  Request: F0 00 20 3C 02 00 70 44 01 TT PP KK F7
+  Reply:   F0 00 20 3C 02 00 72 44 01 TT PP NN G0 G1 G2 G3 G4 [data] F7
+
+  TT       Request tag 00-7E, echoed unchanged. 7F is reserved for notices.
+  PP       Page number; see below.
+  KK       Slot number on page 05; ignored on the other pages.
+  NN       Machine Bank slot count: 10 (16) or 30 (48), or 00 if
+           unavailable.
+  G0..G4   Machine Bank revision, low seven-bit group first. Only the
+           low four bits of G4 are used.
+
+  Page | Reply data
+  -----+---------------------------------------------------------
+    00 | Sixteen six-byte records for USR slots 01-16
+    01 | Sixteen six-byte records for USR slots 17-32
+    02 | Sixteen six-byte records for USR slots 33-48
+    04 | Revision and slot count only
+    05 | One USR slot's eight parameter labels
+
+On a 16-slot Machine Bank, pages 01 and 02 contain no records. While the
+Machine Bank is unavailable or busy, for example during a receive, NN=00
+and pages 00-02 and 05 contain no records.
+
+A request with a version other than 01, tag 7F or a malformed body gets
+no reply.
+
+Each USR record is:
+
+  descriptor, category[3], short_label[2]
+
+The five name bytes hold the machine's own name, for example TXZLB for
+TXZ-LB, with space padding for a short category. A name set with RNAME
+does not change them. An empty or unavailable slot's record is six zero
+bytes. The full model ID is 194 (decimal) plus the zero-based slot
+number.
+
+  Descriptor bits | Meaning
+  ----------------+----------------------------------------------
+              0-2 | Primary pitch parameter index, when bit 3 is set
+                3 | Has a pitch parameter
+                4 | Supports tonal tuning
+                5 | Machine available
+                6 | Reserved, zero
+
+The primary pitch parameter is the first declared MDS pitch control.
+
+For page 05, KK is the zero-based slot number, 00 to NN-1. The data is
+KK followed by eight four-byte parameter labels, in parameter order, in
+seven-bit ASCII. A label shorter than four characters is padded with
+zero bytes, and the labels past the machine's last parameter are all
+zero. An empty slot returns KK and 32 zero bytes. A slot number of NN or
+above, or NN=00, returns no data. For example, the labels of USR-01
+(KK=00), tag 02:
+
+  F0 00 20 3C 02 00 70 44 01 02 05 00 F7
+
+The revision changes whenever the Machine Bank or its machines change.
+MDX then sends this notice:
+
+  F0 00 20 3C 02 00 72 44 01 7F 04 NN G0 G1 G2 G3 G4 F7
+
+Read the pages on connection, then again after each notice. NN=00 means
+the Machine Bank is unavailable.
+
+Any matching reply, even with NN=00, means the query is supported. For
+example, page 04 with tag 01:
+
+  F0 00 20 3C 02 00 70 44 01 01 04 7F F7
+
+The longest reply is 114 bytes.
+
 ** SYSEX set channel mode ($70/$4F) **
 
   MIDI Byte | Purpose
@@ -195,6 +274,51 @@ All other Appendix C machine numbers are unchanged.
         $4F | Set channel mode
   %0000000b | b = 0: LEGACY, b = 1: EXPANDED
         $f7 |
+
+** SYSEX set machine update form ($70/$45) **
+
+  MIDI Byte | Purpose
+----------------------------------------
+        $f0 | SYSEX init
+        $00 | Elektron manufacturer ID
+        $20 |
+        $3C |
+        $02 | MD device ID
+        $00 |
+        $70 | Extended status command
+        $45 | Set machine update form
+  %0000000b | b = 0: STANDARD, b = 1: EXTENDED
+        $f7 |
+
+Selects the form of the track/machine ($63) notification sent to a
+controller. STANDARD is the default, and opening a controller session
+($70/$30) restores it.
+
+** Track/machine notification ($63) **
+
+  F0 00 20 3C 02 00 63 TT MM FF DD [fields] F7
+
+  TT       Track, 00-0F.
+  MM       Machine number, low seven bits.
+  FF       Bit 0: machine number + 128; bit 1: TONAL;
+           bit 3: octave down; bit 4: octave up.
+  DD       Which fields are present. They follow in the order listed:
+
+    Bit | Field                                        | Data
+  ------+----------------------------------------------+------
+     0  | Track parameters, by parameter ID            | 24/38
+     1  | LFO-A: track, parameter, shape 1, shape 2,   |   5
+        | type                                         |
+     4  | LFO-B, as LFO-A (EXTENDED only)              |   5
+     2  | Level                                        |   1
+     3  | Trig group, mute group (7F = OFF)            |   2
+     5  | Kit output route: 0-5 = A-F, 6 = MAIN,       |   1
+        | 7F = GLOBAL (EXTENDED only)                  |
+
+In the STANDARD form the parameter field holds parameters 0-23 and bits
+4 and 5 are never set. In the EXTENDED form it holds all 38 parameters,
+LFO-B accompanies every LFO-A field, and a change of a track's kit
+output route sends a notification carrying the route alone.
 
 ** SYSEX dump versions **
 

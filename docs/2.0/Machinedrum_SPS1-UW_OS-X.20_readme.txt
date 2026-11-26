@@ -84,10 +84,25 @@ in Global SYNC > SEQUENCER to keep the played timing as microtiming. ON
 is the default. At 1/2x, 1/4x and 1/8x track speeds, offsets beyond
 23/384 are limited to 23/384.
 
+** Live parameter locks **
+
+LOCK RECORD in Global SYNC > SEQUENCER sets which steps a knob turn
+locks during live recording. Parameter CCs received while recording
+follow the same setting. TRIG, the default, locks only steps with a
+trig on the selected track: a turn locks the next trig step to play, at
+the knob's value when that step starts, and each trig step that plays
+while you keep turning. ALL locks the step that is playing.
+
 ** Conditional trigs **
 
 Hold a trig in step editing mode and press [UP]/[DOWN] to select a trig
-condition. The LEV encoder also adjusts the condition.
+condition. The LEV encoder also adjusts the condition. [UP] and turning
+LEV to the right step forward through the list below; [DOWN] and turning
+LEV to the left step back.
+
+Hold [FUNCTION] with [UP]/[DOWN] or LEV to jump between groups: "-", the
+first event condition (FIL), the first probability (10%) and the first
+X:Y condition (1:2).
 
 While the microtiming popup is open, press [PAGE] to cycle the condition mode:
 
@@ -97,17 +112,16 @@ While the microtiming popup is open, press [PAGE] to cycle the condition mode:
 
 The selected mode appears in the popup. New conditions default to TRIG+LOCK.
 
-The following conditions are available:
+The conditions, in the order [UP] steps through them:
 
-- Probability: 10%, 25%, 33%, 50%, 66%, 75% and 90%.
-- 1SH: one-shot.
-- 1ST and !1S: first cycle, or all cycles except the first.
+- "-": the default condition; always plays.
 - FIL and !FL: fill active, or fill inactive.
 - PRE and !PR: the previous condition on this track passed, or did not pass.
 - NEI and !NE: the neighbouring track's condition passed, or did not pass.
+- 1ST and !1S: first cycle, or all cycles except the first.
+- 1SH: one-shot.
+- Probability: 10%, 25%, 33%, 50%, 66%, 75% and 90%.
 - X:Y: play on cycle X of Y, with Y from 2 to 8.
-
-The default condition, shown as "-", always plays.
 
 ** Fill Mode **
 
@@ -116,7 +130,8 @@ All tracks are selected for fill by default. Fill mode starts off.
 From the main screen during playback, with no trig held:
 
 - Hold [UP] + [SCALE] for momentary fill.
-- Press [DOWN] + [SCALE] to queue fill for the next pattern cycle.
+- Press [DOWN] + [SCALE] to queue fill for the next pattern cycle. Press
+  it again to cancel the queued or playing cycle.
 - Press [UP] + [DOWN] + [SCALE] to latch fill on.
 - Press [UP] + [SCALE] again to unlatch.
 
@@ -125,8 +140,9 @@ and stay lit while fill is active. Normal page indication returns when
 fill ends or is cancelled.
 
 The MUTE menu now has a FILL view. Press [SCALE] while the menu is open
-to switch between MUTE and FILL. Trig keys select which tracks participate
-when fill mode is active.
+to switch between MUTE and FILL; the menu always opens in MUTE. Trig keys
+select which tracks participate when fill mode is active. In the FILL
+view, hold [UP] for momentary fill.
 The FILL title shows OFF, ON or QUE (queued). This is the same
 live fill state controlled by the arrow shortcuts.
 
@@ -153,13 +169,20 @@ These parameters can be P-locked and modulated by an LFO.
 ** Patterns can store their own tempo. **
 
 Set TEMPO to PATTERN in Global SYNC > SEQUENCER to enable pattern tempo
-changes. The pattern tempo is edited from the SCALE menu. A pattern
-with no tempo setting retains the current tempo.
+changes. The pattern tempo is edited on the SCALE menu's MASTER page:
+press [FUNCTION] + [LEFT]/[RIGHT] to open it. From ALL, the MASTER page
+shows only the tempo, and the pattern stays in ALL. A pattern with no
+tempo setting retains the current tempo.
+
+In ALL and on the MASTER page, [FUNCTION] + [TEMPO] clears the pattern
+tempo, or sets it to the current tempo when it has none. [FUNCTION] +
+[CLEAR] on the MASTER page also clears it.
 
 In song mode a row BPM always applies. A row with no BPM (--) uses the
 pattern tempo when TEMPO is set to PATTERN.
 
-The tempo range is 20 to 280 BPM.
+The tempo range is 20 to 280 BPM. A pattern tempo can be set from 30
+to 280 BPM.
 
 ** A second LFO is now available for every track. **
 
@@ -173,7 +196,8 @@ last pages. The LFO PAGE engine setting offers a LEGACY alternative.
 
 Both LFOs can target track parameters or the Delay, Reverb, EQ and Dynamics
 parameters directly. Envelope and retrig parameters are also available
-as destinations.
+as destinations. PARAM lists the LFO-B destinations before the ENV ones,
+in the order of the tabs.
 
 TYPE provides FREE, TRIG, HOLD, ONE and HALF modes. ONE restarts
 the LFO on a trig like TRIG, runs one cycle and then stops on the
@@ -200,8 +224,7 @@ HOLD time follows the current tempo, with fine control of short holds.
 
 Global CONTROL > ENGINE provides the following settings:
 
-- TUNING: A=440 Hz, adjustable by -50 to +50 cents. The legacy MDX
-  setting (A=433 Hz) is also available.
+- TUNING: A=440 Hz, adjustable by -50 to +50 cents.
 - INTERPOLATE: enable smoothing of track VOL/PAN and master-effect level
   changes, or retain LEGACY behaviour.
 - TIMING: PRECISE (the default) follows programmed trig timing, including
@@ -239,9 +262,14 @@ the active Global's routing.
 
 ** INTERNAL samples can now be replaced. **
 
-Sample Manager has an INTERNAL view for the 21 samples used by the E12
+SAMPLE MGR has an INTERNAL view for the 21 samples used by the E12
 machines. Samples can be received and sent via SDS, renamed, copied,
 pasted and erased. This is available on non-UW models as well as UW models.
+Press [FUNCTION] + [YES] to audition the selected sample.
+
+RECV takes several samples in one send: after each sample it moves to
+the next empty slot and shows MORE?. With +Drive, ORG places each
+sample in the slot it was sent from.
 
 On UW models, select INTERNAL > or USERWAVE > in the sample list to
 switch between the two sample areas. Copy/paste can transfer samples
@@ -279,7 +307,7 @@ These messages can appear while machines are being received:
 Press [FUNCTION] + [YES] to audition the selected machine.
 
 Each machine defines its own category, parameter names and defaults,
-and a 32x24 pixel sprite for Machine Manager.
+and a 32x24 pixel sprite for MACHINE MGR.
 
 User machines are stored in the selected +Drive Machine Bank, or onboard
 flash without +Drive. Without +Drive, firmware upgrades erase installed
@@ -310,10 +338,11 @@ Each snapshot is linked to the Machine Bank selected when it was saved.
 Loading the snapshot switches to that bank if a different one is
 selected.
 
-** Built-in machines can make room for user machines (+Drive). **
+** Built-in machines can make room for user machines. **
 
-With +Drive, each Machine Bank can free any of the three built-in machine
-categories: TRX, EFM and P-I.
+Any of the three built-in machine categories, TRX, EFM and P-I, can be
+freed: for each Machine Bank with +Drive, or for the onboard user
+machines without +Drive.
 
 Freeing a category gives user machines more DSP memory:
 
@@ -323,8 +352,9 @@ Freeing a category gives user machines more DSP memory:
   EFM      |  1,582 words (shown 5K)
   P-I      | 14,837 words (shown 44K)
 
-On MKI, the memory P-I frees is faster than the user machine memory. User
-machines are placed there first, so a Kit can run more demanding machines.
+On MKI, the memory that P-I frees is faster than the user machine
+memory. User machines are placed there first, so a Kit can run more
+demanding machines.
 
 To free or load a category, open MACHINE MGR and select INTERNAL > at the
 end of the slot list. It lists the three categories with the DSP memory
@@ -333,15 +363,22 @@ Choose FREE or LOAD in the MODE column and press [YES]. [FUNCTION] +
 [CLEAR] also frees the selected category. Select USR > to return to the
 slots. To quickly toggle between INTERNAL and USR, press [SCALE].
 
-The setting is stored with the bank. It is applied whenever the bank is
-loaded, without a restart.
+With +Drive, the setting is stored with the bank. It is applied whenever
+the bank is loaded, without a restart.
+
+Without +Drive, the onboard storage still limits how many user machines
+can be installed, so the main benefit is on MKI, where user machines are
+placed in the faster memory that P-I frees. The setting is stored with
+the onboard user machines. FREE applies at once. LOAD takes effect after
+a restart: MACHINE MGR shows RESTART, and the category stays silent
+until the MD is switched off and on.
 
 A freed category's machines go silent. Kits keep them, but their tracks
 play nothing until the category is loaded again. EDIT KIT hides them;
 user machines whose names begin with TRX, EFM or P-I stay listed in that
 category.
 
-A category cannot be loaded while the bank's user machines need its
+A category cannot be loaded while the user machines need its
 memory. MACHINE MGR shows DSP FULL until enough user machines are erased.
 
 The USR Machine SYSEX transfer is described in MDX_MachineDumpProtocol.txt
@@ -358,6 +395,13 @@ MIDI Additions:
 ---------------
 
 MIDI and Sysex reference: MDX_Sysex_2_0.txt.
+
+** USR machine metadata query **
+
+SYSEX $70/$44 (reply $72/$44) returns the installed USR Machines' names,
+parameter labels, pitch controls and tonal support. MDX sends a notice
+on $72/$44 when the Machine Bank changes. See MDX_Sysex_2_0.txt for the
+message layout.
 
 ** LEGACY and EXPANDED channel modes **
 
