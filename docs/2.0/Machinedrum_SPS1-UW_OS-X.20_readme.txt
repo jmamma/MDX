@@ -70,9 +70,7 @@ speed into account.
 
 ** Microtiming **
 
-Trigs can be moved before or after their step in 1/384-note increments
-(96 per quarter note, 24 per 16th step). The popup displays signed note
-fractions, such as +1/384 or -1/192, and ON GRID for zero offset.
+Trigs can be moved before or after their step.
 
 Hold a trig in step editing mode and press [LEFT]/[RIGHT] or turn the
 track-select wheel to open the microtiming popup and adjust timing without
@@ -81,17 +79,23 @@ Hold [FUNCTION] for larger adjustments.
 
 Live recording places each trig on the nearest step. Set REC QUANT to OFF
 in Global SYNC > SEQUENCER to keep the played timing as microtiming. ON
-is the default. At 1/2x, 1/4x and 1/8x track speeds, offsets beyond
-23/384 are limited to 23/384.
+is the default.
 
 ** Live parameter locks **
 
 LOCK RECORD in Global SYNC > SEQUENCER sets which steps a knob turn
 locks during live recording. Parameter CCs received while recording
 follow the same setting. TRIG, the default, locks only steps with a
-trig on the selected track: a turn locks the next trig step to play, at
-the knob's value when that step starts, and each trig step that plays
-while you keep turning. ALL locks the step that is playing.
+trig on the selected track. ALL locks the step that is playing.
+
+** Removing a locked trig **
+
+TRIG EDIT in Global SYNC > SEQUENCER sets what happens when you tap
+a trig to remove it during step editing.
+
+TRIGLESS (the default) keeps the P-locks on the step as trigless locks.
+They still play without the trig. LEGACY removes the trig and its
+P-locks, as in X.14.
 
 ** Conditional trigs **
 
@@ -196,13 +200,11 @@ last pages. The LFO PAGE engine setting offers a LEGACY alternative.
 
 Both LFOs can target track parameters or the Delay, Reverb, EQ and Dynamics
 parameters directly. Envelope and retrig parameters are also available
-as destinations. PARAM lists the LFO-B destinations before the ENV ones,
-in the order of the tabs.
+as destinations.
 
 TYPE provides FREE, TRIG, HOLD, ONE and HALF modes. ONE restarts
 the LFO on a trig like TRIG, runs one cycle and then stops on the
-cycle's last value. HALF stops after half a cycle. LIN, EXP and the other
-envelope waveforms keep running after the stop.
+cycle's last value. HALF stops after half a cycle.
 
 All five types have rate multipliers of 0.01x, 0.1x, 0.25x, 0.5x, 1x
 and 2x.
@@ -352,9 +354,7 @@ Freeing a category gives user machines more DSP memory:
   EFM      |  1,582 words (shown 5K)
   P-I      | 14,837 words (shown 44K)
 
-On MKI, the memory that P-I frees is faster than the user machine
-memory. User machines are placed there first, so a Kit can run more
-demanding machines.
+On MKI, freeing P-I also lets a Kit run more demanding user machines.
 
 To free or load a category, open MACHINE MGR and select INTERNAL > at the
 end of the slot list. It lists the three categories with the DSP memory
@@ -367,16 +367,13 @@ With +Drive, the setting is stored with the bank. It is applied whenever
 the bank is loaded, without a restart.
 
 Without +Drive, the onboard storage still limits how many user machines
-can be installed, so the main benefit is on MKI, where user machines are
-placed in the faster memory that P-I frees. The setting is stored with
-the onboard user machines. FREE applies at once. LOAD takes effect after
-a restart: MACHINE MGR shows RESTART, and the category stays silent
-until the MD is switched off and on.
+can be installed, so the main benefit is on MKI. The setting is stored
+with the onboard user machines. FREE applies at once. LOAD takes effect
+after a restart: MACHINE MGR shows RESTART, and the category stays
+silent until the MD is switched off and on.
 
 A freed category's machines go silent. Kits keep them, but their tracks
-play nothing until the category is loaded again. EDIT KIT hides them;
-user machines whose names begin with TRX, EFM or P-I stay listed in that
-category.
+play nothing until the category is loaded again. EDIT KIT hides them.
 
 A category cannot be loaded while the user machines need its
 memory. MACHINE MGR shows DSP FULL until enough user machines are erased.
@@ -394,7 +391,7 @@ queued song.
 MIDI Additions:
 ---------------
 
-MIDI and Sysex reference: MDX_Sysex_2_0.txt.
+MIDI and SysEx reference: MDX_Sysex_2_0.txt.
 
 ** USR machine metadata query **
 

@@ -1,3 +1,100 @@
+* Machinedrum OS X.20 E changelog *
+-----------------------------------
+
+This list covers the changes and bug fixes made after X.20 D
+(2026-11-26). For the full list of X.20 features, see
+Machinedrum_SPS1-UW_OS-X.20_readme.txt.
+
+New
+---
+
+** Sequencer and MIDI sync **
+
+- On new patterns, microtiming now follows the track speed. Each step has
+  24 subdivisions. At 1/2x, a single nudge moves a trig twice as far
+  in time as at 1x.
+
+- TRIG EDIT in Global SYNC > SEQUENCER sets trig editing behaviour.
+
+  TRIGLESS (the default) keeps P-locks as trigless locks when you
+  remove a trig. LEGACY removes the P-locks too, as in X.14.
+
+Stability
+---------
+
+- Removed several possible causes of "DSP FAULT" on all models.
+
+- Removed a further possible cause on units with an early revision of
+  the DSP chip.
+
+Fixes
+-----
+
+** Sequencer and MIDI sync **
+
+- Changing the MIDI base channel while receiving MIDI could stall
+  incoming notes and controllers.
+
+- Deleting a parameter's last lock on a track could leave the lock's
+  value playing. With VOL 0 locked on the second of two trigs, deleting
+  that lock silenced both trigs until VOL was turned. The parameter now
+  returns to the Kit value at the track's next trig, as in OS 1.63.
+
+- On a MID track, deleting a CC's last lock left the external synth at
+  the lock's value. The next trig now sends the Kit value, as in
+  OS 1.63.
+
+** Sound and machines **
+
+- When a CTR-8P and its destination track both lock the same parameter
+  on the same step, the CTR-8P lock now takes priority regardless of
+  track order, as in OS 1.63.
+
+- Several fixes for CTR-RE, CTR-GB, CTR-EQ and CTR-DX tracks, which
+  now behave as in OS 1.63:
+  - An LFO now controls the effect continuously. Previously the
+    effect was only updated occasionally.
+  - A large CC change is now applied immediately instead of gliding.
+  - Loading a Kit no longer replaces its effect settings with the
+    knob values of the CTR track.
+  - LFOs, parameter locks and slides now also update the Kit, so the
+    knobs follow and the values are saved with the Kit. This applies
+    to CTR-8P as well.
+
+** Kits, banks and +Drive **
+
+- Creating a snapshot in an empty slot now keeps the current Machine Bank
+  and links it to the snapshot. A warning appears if the linked bank fails
+  to load.
+
+- After leaving CLASSIC mode, a playing pattern with trigs now recalls
+  its Kit at the start of the next loop. A queued pattern change still
+  takes priority.
+
+- A Kit whose LFO aims at a parameter that doesn't exist, as some Kits
+  from older MCL projects do, was refused with "ERROR CODE 8!". It now
+  loads, with that LFO reset to its default settings.
+
+** Panel and display **
+
+- The SCALE page now uses the same track labels (T:01 to T:16),
+  selector spacing and icon positions as ACCENT, SWING and SLIDE.
+
+- LFO menu: with [FUNCTION] held, turning a knob stopped changing all
+  tracks once the selected track reached the end of its range. Each
+  track now changes until it reaches its own end.
+
+- Editing a song: closing SONG MUTE or TAP TEMPO moved the cursor back
+  to the first row. It now stays on its row.
+
+** USR Machines **
+
+- With +Drive, MACHINE MGR could not send USR Machines from U17 to U48:
+  SEND with ALL stopped after U16, and a SEND from U17 or above failed.
+  A USR Machine sent to the MD for U17 to U48 was refused with
+  "INVALID POSITION".
+
+
 * Machinedrum OS X.20 D changelog *
 -----------------------------------
 
@@ -78,6 +175,11 @@ New
   be installed.
   LOAD takes effect after a restart: MACHINE MGR shows RESTART, and the
   category stays silent until the MD is switched off and on.
+
+- SYN-F1: T-1 and T-2 are replaced by LVL and BST, as on SYN-F3. LVL
+  sets the input level of the track before; BST boosts it into the
+  filter. A Kit saved with T-2 above 0 now gets that much boost instead
+  of the track two before.
 
 - SYN-VP: VOIC has a new setting, STR8, which plays the strings an
   octave lower.
